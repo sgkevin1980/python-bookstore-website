@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Home - BookStore{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section bg-primary text-white rounded p-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1 class="display-4">Welcome to BookStore</h1>
+            <p class="lead">Discover amazing books and expand your knowledge with our curated collection.</p>
+            <a href="{{ url_for('book_list') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-book-open"></i> Browse All Books
+            </a>
+        </div>
+        <div class="col-md-6 text-center">
+            <i class="fas fa-book-reader fa-10x opacity-75"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Books Section -->
+<section class="featured-books">
+    <h2 class="text-center mb-4">
+        <i class="fas fa-star text-warning"></i> Featured Books
+    </h2>
+    
+    {% if featured_books %}
+        <div class="row">
+            {% for book in featured_books %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm book-card">
+                        <div class="card-img-top book-cover">
+                            <i class="fas fa-book fa-5x text-muted"></i>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">{{ book.title }}</h5>
+                            <p class="card-text text-muted">by {{ book.author }}</p>
+                            <p class="card-text">{{ book.description[:100] }}...</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 text-primary">${{ "%.2f"|format(book.price) }}</span>
+                                <small class="text-muted">
+                                    {% if book.stock > 0 %}
+                                        <i class="fas fa-check-circle text-success"></i> In Stock ({{ book.stock }})
+                                    {% else %}
+                                        <i class="fas fa-times-circle text-danger"></i> Out of Stock
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-primary w-100">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('book_list') }}" class="btn btn-outline-primary btn-lg">
+                View All Books <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    {% else %}
+        <div class="text-center">
+            <p class="text-muted">No featured books available at the moment.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Features Section -->
+<section class="features mt-5">
+    <h2 class="text-center mb-4">Why Choose BookStore?</h2>
+    <div class="row">
+        <div class="col-md-4 text-center mb-4">
+            <div class="feature-box p-4">
+                <i class="fas fa-shipping-fast fa-3x text-primary mb-3"></i>
+                <h4>Fast Delivery</h4>
+                <p>Get your books delivered quickly to your doorstep.</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="feature-box p-4">
+                <i class="fas fa-dollar-sign fa-3x text-success mb-3"></i>
+                <h4>Best Prices</h4>
+                <p>Competitive prices on all our books with regular discounts.</p>
+            </div>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="feature-box p-4">
+                <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                <h4>Quality Selection</h4>
+                <p>Carefully curated collection of the best books across genres.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %} 

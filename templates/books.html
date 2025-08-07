@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}All Books - BookStore{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-books"></i> All Books</h1>
+    <span class="badge bg-secondary fs-6">{{ books|length }} books available</span>
+</div>
+
+{% if books %}
+    <div class="row">
+        {% for book in books %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card h-100 shadow-sm book-card">
+                    <div class="card-img-top book-cover">
+                        <i class="fas fa-book fa-4x text-muted"></i>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h6 class="card-title">{{ book.title }}</h6>
+                        <p class="card-text text-muted small">by {{ book.author }}</p>
+                        <p class="card-text small flex-grow-1">{{ book.description[:80] }}...</p>
+                        
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="h6 text-primary mb-0">${{ "%.2f"|format(book.price) }}</span>
+                                <small class="text-muted">
+                                    {% if book.stock > 0 %}
+                                        <i class="fas fa-check-circle text-success"></i> {{ book.stock }} left
+                                    {% else %}
+                                        <i class="fas fa-times-circle text-danger"></i> Out of Stock
+                                    {% endif %}
+                                </small>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-eye"></i> View Details
+                                </a>
+                                {% if book.stock > 0 %}
+                                    <form method="POST" action="{{ url_for('add_to_cart', book_id=book.id) }}">
+                                        <button type="submit" class="btn btn-success btn-sm w-100">
+                                            <i class="fas fa-cart-plus"></i> Add to Cart
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <button class="btn btn-secondary btn-sm w-100" disabled>
+                                        <i class="fas fa-ban"></i> Out of Stock
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-book-open fa-5x text-muted mb-3"></i>
+        <h3 class="text-muted">No books available</h3>
+        <p class="text-muted">Check back later for new arrivals!</p>
+    </div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="row mt-5">
+    <div class="col-md-6">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                <h5>Can't find what you're looking for?</h5>
+                <p>Try our search feature to find specific books or authors.</p>
+                <a href="{{ url_for('search') }}" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search Books
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <i class="fas fa-shopping-cart fa-3x text-success mb-3"></i>
+                <h5>Ready to checkout?</h5>
+                <p>Review your selected books and proceed to checkout.</p>
+                <a href="{{ url_for('view_cart') }}" class="btn btn-success">
+                    <i class="fas fa-shopping-cart"></i> View Cart
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

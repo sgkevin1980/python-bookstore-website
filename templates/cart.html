@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - BookStore{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
+    <span class="badge bg-primary fs-6">{{ cart|length }} items</span>
+</div>
+
+{% if cart %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="cart-items">
+                {% for book in cart %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-2">
+                                    <div class="book-thumbnail text-center">
+                                        <i class="fas fa-book fa-3x text-muted"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h5 class="card-title">{{ book.title }}</h5>
+                                    <p class="card-text text-muted">by {{ book.author }}</p>
+                                    <p class="card-text"><small class="text-muted">{{ book.description[:100] }}...</small></p>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <span class="h5 text-primary">${{ "%.2f"|format(book.price) }}</span>
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <a href="{{ url_for('remove_from_cart', index=loop.index0) }}" 
+                                       class="btn btn-outline-danger btn-sm"
+                                       onclick="return confirm('Remove this book from cart?')">
+                                        <i class="fas fa-trash"></i> Remove
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Cart Summary -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-calculator"></i> Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="summary-row d-flex justify-content-between mb-2">
+                        <span>Items ({{ cart|length }}):</span>
+                        <span>${{ "%.2f"|format(total) }}</span>
+                    </div>
+                    <div class="summary-row d-flex justify-content-between mb-2">
+                        <span>Shipping:</span>
+                        <span>
+                            {% if total >= 25 %}
+                                <span class="text-success">Free</span>
+                            {% else %}
+                                $5.99
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="summary-row d-flex justify-content-between mb-2">
+                        <span>Tax:</span>
+                        <span>${{ "%.2f"|format(total * 0.08) }}</span>
+                    </div>
+                    <hr>
+                    <div class="summary-total d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong class="text-primary">
+                            ${{ "%.2f"|format(total + (total * 0.08) + (5.99 if total < 25 else 0)) }}
+                        </strong>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success btn-lg" onclick="checkout()">
+                            <i class="fas fa-credit-card"></i> Proceed to Checkout
+                        </button>
+                        <a href="{{ url_for('book_list') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus"></i> Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shipping Info -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6><i class="fas fa-truck"></i> Shipping Information</h6>
+                    <ul class="list-unstyled small">
+                        {% if total >= 25 %}
+                            <li><i class="fas fa-check text-success"></i> Free shipping (order over $25)</li>
+                        {% else %}
+                            <li><i class="fas fa-info-circle text-info"></i> Add ${{ "%.2f"|format(25 - total) }} for free shipping</li>
+                        {% endif %}
+                        <li><i class="fas fa-clock text-muted"></i> Estimated delivery: 3-5 business days</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <!-- Empty Cart -->
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-cart fa-5x text-muted mb-4"></i>
+        <h3 class="text-muted">Your cart is empty</h3>
+        <p class="text-muted mb-4">Add some books to get started!</p>
+        <a href="{{ url_for('book_list') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-book"></i> Browse Books
+        </a>
+    </div>
+{% endif %}
+
+<script>
+function checkout() {
+    alert('Checkout functionality would be implemented here!\n\nIn a real application, this would:\n- Process payment\n- Update inventory\n- Send confirmation email\n- Generate order tracking');
+}
+</script>
+{% endblock %} 
